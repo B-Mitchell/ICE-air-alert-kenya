@@ -18,6 +18,7 @@ import {
   PRODUCT_NAME,
 } from "@/lib/config";
 import { submitOrderToSupabase } from "@/lib/supabase";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import { KenyaFlag } from "@/components/KenyaFlag";
 
 interface OrderFormSectionProps {
@@ -81,6 +82,14 @@ export function OrderFormSection({
     }
 
     setIsSubmitting(true);
+
+    trackMetaEvent("InitiateCheckout", {
+      value: selectedPack.priceKes,
+      currency: "KES",
+      content_name: `${PRODUCT_NAME} - ${selectedPack.label}`,
+      content_type: "product",
+      num_items: selectedPack.capsCount,
+    });
 
     try {
       await submitOrderToSupabase({

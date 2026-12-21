@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, MessageCircle, ArrowLeft, Clock } from "lucide-react";
@@ -9,12 +9,14 @@ import {
   PACK_OPTIONS,
   PRODUCT_NAME,
 } from "@/lib/config";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import { KenyaFlag } from "@/components/KenyaFlag";
 
 export function ThankYouView() {
   const searchParams = useSearchParams();
   const [countdown, setCountdown] = useState(3);
   const [autoRedirectCancelled, setAutoRedirectCancelled] = useState(false);
+  const purchaseTrackedRef = useRef(false);
 
   const firstName = searchParams.get("firstName") || "Valued Customer";
   const lastName = searchParams.get("lastName") || "";
@@ -39,6 +41,20 @@ export function ThankYouView() {
       }),
     [firstName, lastName, phone, county, address, pack.label, pack.priceKes]
   );
+
+  // Track Meta Pixel Purchase event once when the thank-you page loads
+  useEffect(() => {
+    if (purchaseTrackedRef.current) return;
+    purchaseTrackedRef.current = true;
+
+    trackMetaEvent("Purchase", {
+      value: pack.priceKes,
+      currency: "KES",
+      content_name: `${PRODUCT_NAME} - ${pack.label}`,
+      content_type: "product",
+      num_items: pack.capsCount,
+    });
+  }, [pack.priceKes, pack.label, pack.capsCount]);
 
   useEffect(() => {
     if (autoRedirectCancelled) return;
