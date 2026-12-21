@@ -14,10 +14,55 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://airalert.co.ke");
+
+const title = "Air Alert Kenya — Check All 4 Tyres In 1 Glance (Pay on Delivery)";
+const description =
+  "2.4 Bar rust-proof metal tire pressure indicator valve caps. Green = Safe, Yellow = Low, Red = Danger. Fits cars, SUVs & motorbikes. From KSh 2,850 with Free Pay-on-Delivery across Kenya.";
+
 export const metadata: Metadata = {
-  title: "Air Alert Kenya — 2.4 Bar Metal Tire Pressure Indicator Valve Caps",
-  description:
-    "Check your tyre pressure at a glance with rust-proof aluminium Air Alert 2.4 Bar valve caps. Green, yellow, and red visual pressure indicator for cars, SUVs, and motorbikes. Pay on delivery across Kenya.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  keywords: [
+    "Air Alert Kenya",
+    "tire pressure valve cap Kenya",
+    "tyre pressure monitor Nairobi",
+    "car accessories Kenya",
+    "pay on delivery Kenya",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_KE",
+    url: "/",
+    siteName: "Air Alert Kenya",
+    title,
+    description,
+    images: [
+      {
+        url: "/og-preview.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Air Alert 2.4 Bar Metal Tire Pressure Indicator Valve Cap on Alloy Wheel",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og-preview.jpg"],
+  },
 };
 
 export default function RootLayout({
