@@ -13,6 +13,35 @@ export interface PackOption {
 }
 
 export const PRODUCT_NAME = "Air Alert Tire Valve Cap (2.4 Bar)";
+export const WHATSAPP_ORDER_NUMBER = "2347032584797"; // +234 703 258 4797
+
+export function buildWhatsAppOrderUrl(details: {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  county: string;
+  address: string;
+  packLabel: string;
+  priceKes: number;
+}) {
+  const message = [
+    `Hello! I just placed an order on Air Alert Kenya:`,
+    ``,
+    `*Product:* ${PRODUCT_NAME}`,
+    `*Package:* ${details.packLabel}`,
+    `*Total (Pay on Delivery):* KSh ${details.priceKes.toLocaleString()}`,
+    `*Name:* ${details.firstName} ${details.lastName}`,
+    `*Phone:* ${details.phone}`,
+    `*County:* ${details.county}, Kenya`,
+    `*Delivery Address:* ${details.address}`,
+    ``,
+    `Please confirm my delivery.`,
+  ].join("\n");
+
+  return `https://wa.me/${WHATSAPP_ORDER_NUMBER}?text=${encodeURIComponent(
+    message
+  )}`;
+}
 
 export const PACK_OPTIONS: PackOption[] = [
   {

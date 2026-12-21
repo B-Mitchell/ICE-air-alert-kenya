@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Check,
-  CheckCircle2,
   ShieldCheck,
   Truck,
   Loader2,
@@ -17,19 +16,9 @@ import {
   PACK_OPTIONS,
   PRODUCT_IMAGES,
   PRODUCT_NAME,
-  type PackOption,
 } from "@/lib/config";
 import { submitOrderToSupabase } from "@/lib/supabase";
 import { KenyaFlag } from "@/components/KenyaFlag";
-
-interface SubmittedOrderSummary {
-  firstName: string;
-  lastName: string;
-  phone: string;
-  county: string;
-  address: string;
-  pack: PackOption;
-}
 
 interface OrderFormSectionProps {
   selectedPackId: string;
@@ -40,6 +29,7 @@ export function OrderFormSection({
   selectedPackId,
   onSelectPack,
 }: OrderFormSectionProps) {
+  const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -50,8 +40,6 @@ export function OrderFormSection({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [submittedOrder, setSubmittedOrder] =
-    useState<SubmittedOrderSummary | null>(null);
 
   const selectedPack =
     PACK_OPTIONS.find((p) => p.id === selectedPackId) ?? PACK_OPTIONS[1];
@@ -108,27 +96,22 @@ export function OrderFormSection({
         status: "pending",
       });
 
-      setSubmittedOrder({
+      const params = new URLSearchParams({
         firstName: trimmedFirst,
         lastName: trimmedLast,
         phone: trimmedPhone,
         county,
         address: trimmedAddress,
-        pack: selectedPack,
+        packId: selectedPack.id,
       });
 
-      setFirstName("");
-      setLastName("");
-      setPhone("");
-      setWhatsappPhone("");
-      setAddress("");
+      router.push(`/thank-you?${params.toString()}`);
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : "Something went wrong while placing your order. Please try again.";
       setErrorMessage(message);
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -150,76 +133,7 @@ export function OrderFormSection({
           </p>
         </div>
 
-        <AnimatePresence mode="wait">
-          {submittedOrder ? (
-            <motion.div
-              key="confirmation"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              className="max-w-2xl mx-auto rounded-2xl bg-[#F4F2EC] text-[#141517] border border-[#E5E3DC] p-7 sm:p-10 text-center"
-            >
-              <div className="w-16 h-16 rounded-full bg-[#DCFCE7] text-[#166534] flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl font-bold text-[#141517]">
-                Asante, {submittedOrder.firstName}. Order received!
-              </h3>
-              <p className="text-[#4B5563] mt-2.5 text-sm sm:text-base max-w-lg mx-auto">
-                We&apos;ve logged your order and our Kenya dispatch team will
-                call or WhatsApp{" "}
-                <strong className="font-mono text-[#141517]">
-                  {submittedOrder.phone}
-                </strong>{" "}
-                shortly to arrange delivery.
-              </p>
-
-              <div className="mt-7 rounded-xl bg-white border border-[#E5E3DC] p-5 text-left space-y-3 text-sm">
-                <div className="flex justify-between gap-4 border-b border-[#E5E3DC] pb-3">
-                  <span className="text-[#6B7280]">Product</span>
-                  <span className="font-semibold text-[#141517] text-right">
-                    {PRODUCT_NAME}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4 border-b border-[#E5E3DC] pb-3">
-                  <span className="text-[#6B7280]">Pack</span>
-                  <span className="font-semibold text-[#141517] text-right">
-                    {submittedOrder.pack.label}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4 border-b border-[#E5E3DC] pb-3">
-                  <span className="text-[#6B7280]">Pay on Delivery</span>
-                  <span className="font-mono font-bold text-[#141517]">
-                    KSh {submittedOrder.pack.priceKes.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-[#6B7280]">Delivery Address</span>
-                  <span className="text-[#141517] text-right inline-flex items-center gap-1.5">
-                    <span>
-                      {submittedOrder.address}, {submittedOrder.county}, Kenya
-                    </span>
-                    <KenyaFlag className="w-4 h-3" />
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSubmittedOrder(null)}
-                className="mt-7 inline-flex items-center justify-center bg-[#141517] hover:bg-[#272A2E] text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors cursor-pointer"
-              >
-                Place another order
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="form"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-            >
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
               {/* Left: Clean Warm-Bone Checkout Card */}
               <form
                 onSubmit={handleSubmit}
@@ -565,9 +479,7 @@ export function OrderFormSection({
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
       </div>
     </section>
   );
