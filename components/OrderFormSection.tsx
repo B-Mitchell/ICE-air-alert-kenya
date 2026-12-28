@@ -19,6 +19,7 @@ import {
 } from "@/lib/config";
 import { submitOrderToSupabase } from "@/lib/supabase";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import { KenyaFlag } from "@/components/KenyaFlag";
 
 interface OrderFormSectionProps {
@@ -89,6 +90,20 @@ export function OrderFormSection({
       content_name: `${PRODUCT_NAME} - ${selectedPack.label}`,
       content_type: "product",
       num_items: selectedPack.capsCount,
+    });
+
+    trackTikTokEvent("InitiateCheckout", {
+      value: selectedPack.priceKes,
+      currency: "KES",
+      contents: [
+        {
+          content_id: selectedPack.id,
+          content_type: "product",
+          content_name: `${PRODUCT_NAME} - ${selectedPack.label}`,
+          quantity: selectedPack.capsCount,
+          price: selectedPack.priceKes,
+        },
+      ],
     });
 
     try {

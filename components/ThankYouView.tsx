@@ -10,6 +10,7 @@ import {
   PRODUCT_NAME,
 } from "@/lib/config";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import { KenyaFlag } from "@/components/KenyaFlag";
 
 export function ThankYouView() {
@@ -42,7 +43,7 @@ export function ThankYouView() {
     [firstName, lastName, phone, county, address, pack.label, pack.priceKes]
   );
 
-  // Track Meta Pixel Purchase event once when the thank-you page loads
+  // Track Meta & TikTok Pixel conversion events once when the thank-you page loads
   useEffect(() => {
     if (purchaseTrackedRef.current) return;
     purchaseTrackedRef.current = true;
@@ -54,7 +55,21 @@ export function ThankYouView() {
       content_type: "product",
       num_items: pack.capsCount,
     });
-  }, [pack.priceKes, pack.label, pack.capsCount]);
+
+    trackTikTokEvent("CompletePayment", {
+      value: pack.priceKes,
+      currency: "KES",
+      contents: [
+        {
+          content_id: pack.id,
+          content_type: "product",
+          content_name: `${PRODUCT_NAME} - ${pack.label}`,
+          quantity: pack.capsCount,
+          price: pack.priceKes,
+        },
+      ],
+    });
+  }, [pack.id, pack.priceKes, pack.label, pack.capsCount]);
 
   useEffect(() => {
     if (autoRedirectCancelled) return;
